@@ -15,8 +15,6 @@ import { TermsOfService } from './pages/TermsOfService';
 
 export const getNormalizedPath = (rawPath: string) => {
   let clean = rawPath.split('?')[0];
-  // Strip sub-folder repo path if hosted on GitHub Pages (e.g. /wed_planner)
-  clean = clean.replace(/^\/wed_planner\/?/i, '/');
   if (!clean.startsWith('/')) clean = '/' + clean;
   return clean;
 };
