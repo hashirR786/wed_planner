@@ -16,6 +16,7 @@ import { TermsOfService } from './pages/TermsOfService';
 export const getNormalizedPath = (rawPath: string) => {
   let clean = rawPath.split('?')[0];
   if (!clean.startsWith('/')) clean = '/' + clean;
+  if (clean.length > 1 && clean.endsWith('/')) clean = clean.slice(0, -1);
   return clean;
 };
 
