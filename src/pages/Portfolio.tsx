@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { SEO } from '../components/ui/SEO';
 import { PageHeader } from '../components/shared/PageHeader';
-import { siteConfig } from '../config/siteConfig';
 import { Filter } from 'lucide-react';
-import { getAssetUrl } from '../utils/asset';
+import { useGallery } from '../hooks/useGallery';
 
 const categoryDescriptions: Record<string, { title: string; subtitle: string; description: string }> = {
   All: {
@@ -35,6 +34,7 @@ const categoryDescriptions: Record<string, { title: string; subtitle: string; de
 
 export const Portfolio: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('All');
+  const { items: galleryItems, loading } = useGallery();
 
   const categories = ['All', 'Couples', 'Maternity', 'Graduation', 'Preschool'];
 
@@ -62,8 +62,8 @@ export const Portfolio: React.FC = () => {
   };
 
   const filteredItems = activeCategory === 'All'
-    ? siteConfig.portfolio
-    : siteConfig.portfolio.filter((item) => item.category === activeCategory);
+    ? galleryItems
+    : galleryItems.filter((item) => item.category === activeCategory);
 
   const currentMeta = categoryDescriptions[activeCategory] || categoryDescriptions.All;
 
@@ -119,26 +119,37 @@ export const Portfolio: React.FC = () => {
           </div>
 
           {/* Clean Photo Gallery Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {filteredItems.map((item) => (
-              <div
-                key={item.id}
-                className="group relative aspect-[3/4] rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 bg-[#1A1918]"
-              >
-                <img
-                  src={getAssetUrl(item.image)}
-                  alt={item.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="aspect-[3/4] rounded-2xl bg-[#EFEAE1] animate-pulse"
                 />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {filteredItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="group relative aspect-[3/4] rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 bg-[#1A1918]"
+                >
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
 
-                {/* Category Badge Tag Overlay */}
-                <span className="absolute top-4 left-4 text-[10px] uppercase tracking-widest font-semibold bg-[#1A1918]/80 text-[#FDFBF7] px-3.5 py-1.5 rounded-full backdrop-blur-md border border-white/10 z-10">
-                  {item.category}
-                </span>
-              </div>
-            ))}
-          </div>
+                  {/* Category Badge Tag Overlay */}
+                  <span className="absolute top-4 left-4 text-[10px] uppercase tracking-widest font-semibold bg-[#1A1918]/80 text-[#FDFBF7] px-3.5 py-1.5 rounded-full backdrop-blur-md border border-white/10 z-10">
+                    {item.category}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
 
         </section>
       </main>
