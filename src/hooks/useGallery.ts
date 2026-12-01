@@ -20,7 +20,7 @@ interface SanityGalleryImage {
   }
 }
 
-const staticPortfolioItems: GalleryItem[] = siteConfig.portfolio.map((item) => ({
+const fallbackPortfolioItems: GalleryItem[] = siteConfig.portfolio.map((item) => ({
   id: item.id,
   title: item.title,
   category: item.category,
@@ -28,7 +28,7 @@ const staticPortfolioItems: GalleryItem[] = siteConfig.portfolio.map((item) => (
 }))
 
 export function useGallery() {
-  const [items, setItems] = useState<GalleryItem[]>(staticPortfolioItems)
+  const [items, setItems] = useState<GalleryItem[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -50,12 +50,12 @@ export function useGallery() {
             imageUrl: urlFor(img).width(1000).auto('format').quality(82).url(),
           }))
 
-        setItems([...validSanityItems, ...staticPortfolioItems])
+        setItems(validSanityItems.length > 0 ? validSanityItems : fallbackPortfolioItems)
       })
       .catch((err) => {
-        console.error('Failed to load gallery from Sanity, using static portfolio:', err)
+        console.error('Failed to load gallery from Sanity, using fallback:', err)
         if (!isMounted) return
-        setItems(staticPortfolioItems)
+        setItems(fallbackPortfolioItems)
       })
       .finally(() => {
         if (isMounted) setLoading(false)
